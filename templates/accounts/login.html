@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Login | ShopStack{% endblock %}
+
+{% block content %}
+  <div class="card" style="max-width: 440px; margin: 0 auto;">
+    <h1>Login</h1>
+    <form method="post" class="form-grid">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn">Login</button>
+    </form>
+    <p class="muted" style="margin-top: 14px;">
+      Need an account? <a href="{% url 'accounts:signup' %}">Sign up</a>
+    </p>
+  </div>
+{% endblock %}
+

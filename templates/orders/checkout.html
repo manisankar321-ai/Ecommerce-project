@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load currency %}
+
+{% block title %}Checkout | ShopStack{% endblock %}
+
+{% block content %}
+  <h1 style="margin-top: 0;">Checkout</h1>
+
+  <div class="two-col">
+    <div class="card">
+      <h2 style="margin-top: 0;">Shipping &amp; Contact Details</h2>
+      <form method="post" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn">Place Order ({{ cart.subtotal|currency }})</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top: 0;">Order Summary</h2>
+      <table class="table">
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>{{ item.quantity }} &times; {{ item.product.name }}</td>
+              <td style="text-align: right;">{{ item.line_total|currency }}</td>
+            </tr>
+          {% endfor %}
+          <tr>
+            <th>Total (INR)</th>
+            <th style="text-align: right; font-size: 1.15rem;">{{ cart.subtotal|currency }}</th>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top: 14px;">
+        <a href="{% url 'orders:cart_detail' %}">&larr; Edit Cart</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

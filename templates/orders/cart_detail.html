@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load currency %}
+
+{% block title %}Shopping Cart | ShopStack{% endblock %}
+
+{% block content %}
+  <h1 style="margin-top: 0;">Shopping Cart</h1>
+
+  {% if items %}
+    <div class="two-col">
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td>
+                  <div class="cart-item-cell">
+                    <div class="cart-thumb">
+                      <img src="{{ item.product.display_image_url }}" alt="{{ item.product.name }}">
+                    </div>
+                    <div>
+                      <a href="{{ item.product.get_absolute_url }}"><strong>{{ item.product.name }}</strong></a>
+                      <div class="muted">SKU: {{ item.product.sku }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ item.product.price|currency }}</td>
+                <td>
+                  <form method="post" action="{% url 'orders:cart_update' item.pk %}" style="display: flex; gap: 6px; align-items: center;">
+                    {% csrf_token %}
+                    <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" style="width: 76px;">
+                    <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+                  </form>
+                </td>
+                <td><strong>{{ item.line_total|currency }}</strong></td>
+                <td>
+                  <form method="post" action="{% url 'orders:cart_remove' item.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top: 0;">Order Summary</h2>
+        <div style="display: flex; justify-content: space-between; margin: 14px 0;">
+          <span class="muted">Items ({{ cart.total_items }})</span>
+          <strong>{{ cart.subtotal|currency }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin: 14px 0;">
+          <span class="muted">Shipping</span>
+          <span class="badge badge-success">Free</span>
+        </div>
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 16px 0;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px;">
+          <strong>Subtotal</strong>
+          <span class="price">{{ cart.subtotal|currency }}</span>
+        </div>
+        <div style="display: grid; gap: 10px;">
+          <a href="{% url 'orders:checkout' %}" class="btn btn-block">Proceed to Checkout</a>
+          <a href="{% url 'store:product_list' %}" class="btn btn-secondary btn-block">Continue Shopping</a>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="card" style="text-align: center; padding: 48px 24px;">
+      <h2 style="margin-top: 0;">Your cart is empty</h2>
+      <p class="muted" style="margin-bottom: 20px;">Explore our catalog to add electronics, apparel, or desk essentials.</p>
+      <a href="{% url 'store:product_list' %}" class="btn">Browse Catalog</a>
+    </div>
+  {% endif %}
+{% endblock %}

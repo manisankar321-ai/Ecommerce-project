@@ -1,0 +1,116 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ShopStack{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="{% url 'store:product_list' %}">
+        <span class="brand-mark">S</span>
+        <span>ShopStack</span>
+      </a>
+
+      <nav class="nav-links">
+        <a class="nav-link" href="{% url 'store:product_list' %}">Catalog</a>
+        {% if user.is_authenticated %}
+          <a class="nav-link" href="{% url 'orders:order_history' %}">My Orders</a>
+          <a class="nav-link" href="{% url 'accounts:profile' %}">{{ user.username }}</a>
+          {% if user.is_staff %}
+            <a class="nav-link" href="{% url 'admin:index' %}">Admin</a>
+          {% endif %}
+          <a class="cart-link" href="{% url 'orders:cart_detail' %}">
+            Cart <span class="cart-count">{{ cart_item_count }}</span>
+          </a>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+          </form>
+        {% else %}
+          <a class="nav-link" href="{% url 'accounts:login' %}">Login</a>
+          <a class="cart-link" href="{% url 'orders:cart_detail' %}">
+            Cart <span class="cart-count">{{ cart_item_count }}</span>
+          </a>
+          <a href="{% url 'accounts:signup' %}" class="btn btn-sm">Sign Up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="message {{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="{% url 'store:product_list' %}">
+            <span class="brand-mark">S</span>
+            <span>ShopStack</span>
+          </a>
+          <p class="footer-tagline">
+            Everyday essentials in tech, apparel, workspace gear, and carry &mdash; priced cleanly in INR (&#8377;).
+          </p>
+          <div class="footer-badges">
+            <span class="badge badge-success">Free Shipping</span>
+            <span class="badge">INR &#8377;</span>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Shop</h4>
+          <ul>
+            <li><a href="{% url 'store:product_list' %}">All Products</a></li>
+            <li><a href="{% url 'store:product_list' %}?category=electronics">Electronics</a></li>
+            <li><a href="{% url 'store:product_list' %}?category=apparel">Apparel</a></li>
+            <li><a href="{% url 'store:product_list' %}?category=home-desk">Home &amp; Desk</a></li>
+            <li><a href="{% url 'store:product_list' %}?category=bags-carry">Bags &amp; Carry</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Account &amp; Orders</h4>
+          <ul>
+            <li><a href="{% url 'orders:cart_detail' %}">Shopping Cart ({{ cart_item_count }})</a></li>
+            {% if user.is_authenticated %}
+              <li><a href="{% url 'orders:order_history' %}">My Orders</a></li>
+              <li><a href="{% url 'accounts:profile' %}">My Profile</a></li>
+            {% else %}
+              <li><a href="{% url 'accounts:login' %}">Login</a></li>
+              <li><a href="{% url 'accounts:signup' %}">Create Account</a></li>
+            {% endif %}
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Help &amp; Store</h4>
+          <ul>
+            <li><span class="muted">support@shopstack.local</span></li>
+            <li><span class="muted">Mon &ndash; Sat, 9:00 AM &ndash; 7:00 PM IST</span></li>
+            <li><a href="{% url 'api_product_list' %}">Catalog API</a></li>
+            <li><a href="{% url 'api_health' %}">System Status</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 ShopStack. All rights reserved.</span>
+        <span>Fast checkout &bull; Real-time inventory &bull; All prices in INR (&#8377;)</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

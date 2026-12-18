@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load currency %}
+
+{% block title %}My Orders | ShopStack{% endblock %}
+
+{% block content %}
+  <h1 style="margin-top: 0;">My Orders</h1>
+
+  {% if orders %}
+    <div class="card">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td><strong>{{ order.order_number }}</strong></td>
+              <td>{{ order.created_at|date:"M d, Y H:i" }}</td>
+              <td><span class="badge badge-primary">{{ order.get_status_display }}</span></td>
+              <td>{{ order.items.count }}</td>
+              <td><strong>{{ order.total_amount|currency }}</strong></td>
+              <td><a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn-secondary btn-sm">View</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card" style="text-align: center; padding: 44px 24px;">
+      <h2 style="margin-top: 0;">No orders yet</h2>
+      <p class="muted">When you place an order, it will appear here with full receipt details.</p>
+      <a href="{% url 'store:product_list' %}" class="btn">Start Shopping</a>
+    </div>
+  {% endif %}
+{% endblock %}

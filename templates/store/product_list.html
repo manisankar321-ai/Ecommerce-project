@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load currency %}
+
+{% block title %}Catalog | ShopStack{% endblock %}
+
+{% block content %}
+  <div id="catalog" class="filter-bar">
+    <div class="category-pills">
+      <a href="{% url 'store:product_list' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
+         class="pill {% if not active_category %}active{% endif %}">
+        All Products
+      </a>
+      {% for category in categories %}
+        <a href="?category={{ category.slug }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if sort_key %}&sort={{ sort_key }}{% endif %}"
+           class="pill {% if active_category and active_category.pk == category.pk %}active{% endif %}">
+          {{ category.name }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <form method="get" class="search-form">
+      {% if active_category %}
+        <input type="hidden" name="category" value="{{ active_category.slug }}">
+      {% endif %}
+      <input type="search" name="q" value="{{ query }}" placeholder="Search products or SKU...">
+      <select name="sort" onchange="this.form.submit()">
+        <option value="newest" {% if sort_key == "newest" %}selected{% endif %}>Newest</option>
+        <option value="price_asc" {% if sort_key == "price_asc" %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_desc" {% if sort_key == "price_desc" %}selected{% endif %}>Price: High to Low</option>
+        <option value="name" {% if sort_key == "name" %}selected{% endif %}>Name</option>
+      </select>
+      <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+    </form>
+  </div>
+
+  {% if page_obj.object_list %}
+    <div class="product-grid">
+      {% for product in page_obj.object_list %}
+        <article class="card product-card">
+          <div>
+            <a href="{{ product.get_absolute_url }}">
+              <div class="product-thumb">
+                <img src="{{ product.display_image_url }}" alt="{{ product.name }}">
+              </div>
+            </a>
+
+            <div class="product-meta-row">
+              <span class="product-category">{{ product.category.name }}</span>
+              {% if product.in_stock %}
+                <span class="badge badge-success"><span class="stock-dot"></span> {{ product.stock }} left</span>
+              {% else %}
+                <span class="badge badge-danger">Out of stock</span>
+              {% endif %}
+            </div>
+
+            <h3 class="product-title">
+              <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+            </h3>
+            <p class="product-desc">{{ product.description|default:"Premium quality product ready for dispatch." }}</p>
+          </div>
+
+          <div class="product-footer">
+            <div class="price">{{ product.price|currency }}</div>
+            {% if product.in_stock %}
+              <form method="post" action="{% url 'orders:cart_add' product.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1">
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="btn btn-sm">+ Add to Cart</button>
+              </form>
+            {% else %}
+              <a href="{{ product.get_absolute_url }}" class="btn btn-secondary btn-sm">Details</a>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <div class="pagination">
+        {% if page_obj.has_previous %}
+          <a class="btn btn-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}{% if active_category %}&category={{ active_category.slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}{% if sort_key %}&sort={{ sort_key }}{% endif %}">Previous</a>
+        {% endif %}
+        <span class="muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a class="btn btn-secondary btn-sm" href="?page={{ page_obj.next_page_number }}{% if active_category %}&category={{ active_category.slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}{% if sort_key %}&sort={{ sort_key }}{% endif %}">Next</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="card">
+      <p>No products matched your filters.</p>
+      <a href="{% url 'store:product_list' %}" class="btn btn-secondary btn-sm">Reset Filters</a>
+    </div>
+  {% endif %}
+{% endblock %}
